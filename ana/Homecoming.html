@@ -8724,20 +8724,20 @@ const COL={o:'#1E5FC9',e:'#C0392B',x:'#111',n:'#333'}; const FF='-apple-system,A
 function draw(svg,H0,L0,BAND,R3,SP){ svg.querySelectorAll('g.harm tspan[font-family="Leipzig"]').forEach(t=>{ t.textContent=t.textContent.replace(//g,'♭').replace(//g,'♯').replace(//g,'♮'); t.removeAttribute('font-family'); t.setAttribute('font-size','250px'); }); const defs=mk('defs',{}); defs.innerHTML='<linearGradient id="trg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#C0392B"/><stop offset="1" stop-color="#1E5FC9"/></linearGradient>'; svg.querySelector('svg.definition-scale').prepend(defs); 
  [...svg.querySelectorAll('g.syl')].forEach((g,j)=>{ const d=LYR[L0+j]; if(!d)return; const t=g.querySelector('text'); const ts=[...t.querySelectorAll('tspan')]; const inn=ts[ts.length-1]||t; const c=COL[d[1]];
    t.setAttribute('fill',c); if(d[1]!='n')t.setAttribute('font-weight','700');
-   if(d[5]&&d[0].includes('→')){ inn.textContent=d[0].split('→')[1]; }
-   else if(d[0].includes('→')){const [a,b]=d[0].split('→'); inn.textContent=''; const s1=mk('tspan',{fill:'#9a9a9a','font-weight':'400'}); s1.textContent=a+'→'; const s2=mk('tspan',{fill:c}); s2.textContent=b; inn.appendChild(s1); inn.appendChild(s2);}
-   if(d[1]=='x'){const bb=t.getBBox(); g.appendChild(mk('rect',{x:bb.x-50,y:bb.y-20,width:bb.width+100,height:bb.height+40,fill:'none',stroke:'#111','stroke-width':24,rx:30}));}
+   g.dataset.ti=L0+j; if(d[0].includes('→')){ const P_=d[0].split('→'); [...t.querySelectorAll('tspan')].forEach(x=>{ if(x!==inn && !x.querySelector('tspan')) x.textContent=''; }); inn.textContent=P_[P_.length-1]; g.dataset.tie='1'; }
+   
+   if(d[1]=='x'){ t.setAttribute('font-weight','800'); t.setAttribute('fill','#111'); }
    if(d[3]){ const bb=t.getBBox(); g.appendChild(mk('rect',{x:bb.x-20,y:bb.y+bb.height+6,width:bb.width+40,height:34,fill:'#8e44ad',rx:12})); }
    if(d[4]){ const bb=t.getBBox(); g.appendChild(mk('rect',{x:bb.x-20,y:bb.y+bb.height+6,width:bb.width+40,height:34,fill:'#15803d',rx:12})); }
    g.classList.add('deg'); SYL[L0+j]=g; if(d[2]=='d'){ inn.textContent='·'; t.setAttribute('visibility','hidden'); t.setAttribute('fill','#9a9a9a'); t.setAttribute('font-weight','700'); g.querySelectorAll('rect').forEach(r=>r.remove()); } });
  // 긴장 → 해결 곡선(빨강 → 파랑): 같은 줄이면 곡선 하나, 줄이 바뀌면 줄 끝까지 · 줄 머리부터
  RES.forEach(([a,b])=>{ const ga=SYL[a], gb=SYL[b]; if(!ga||!gb||!svg.contains(ga)) return; const sa=ga.closest('g.system'), sb=gb.closest('g.system');
-   const A=ga.querySelector('text').getBBox(), B2=gb.querySelector('text').getBBox(); const y=Math.max(A.y+A.height,B2.y+B2.height)+40, dep=150;
-   const arc=(s,x1,x2,y0,end)=>{ const p=mk('path',{d:`M${x1},${y0} C${x1},${y0+dep} ${x2},${y0+dep} ${x2},${y0}`,fill:'none',stroke:'url(#trg)','stroke-width':26,'stroke-linecap':'round',class:'tres'}); s.appendChild(p); if(end){ s.appendChild(mk('circle',{cx:x2,cy:y0,r:34,fill:'#1E5FC9',class:'tres'})); } };
+   const A=ga.querySelector('text').getBBox(), B2=gb.querySelector('text').getBBox(); const y=Math.max(A.y+A.height,B2.y+B2.height)+30, dep=110;
+   const arc=(s,x1,x2,y0,end)=>{ const p=mk('path',{d:`M${x1},${y0} C${x1},${y0+dep} ${x2},${y0+dep} ${x2},${y0}`,fill:'none',stroke:'url(#trg)','stroke-width':12,'stroke-linecap':'round',class:'tres'}); s.appendChild(p); if(end){ s.appendChild(mk('circle',{cx:x2,cy:y0,r:20,fill:'#1E5FC9',class:'tres'})); } };
    if(sa===sb){ arc(sa,A.x+A.width/2,B2.x+B2.width/2,y,true); }
    else { const e=Math.max(...[...sa.querySelectorAll('g.staff')].map(q=>q.getBBox().x+q.getBBox().width)); arc(sa,A.x+A.width/2,e,A.y+A.height+40,false); const x0=Math.min(...[...sb.querySelectorAll('g.staff')].map(q=>q.getBBox().x)); arc(sb,x0+400,B2.x+B2.width/2,B2.y+B2.height+40,true); } });
  // 넘겨 풀기 — 끌어 넘긴 긴장음 → 새 코드의 코드 톤: 숫자 위로 타이 위 색 줄
- TIE.forEach(([a,b])=>{ const ga=SYL[a], gb=SYL[b]; if(!ga||!gb||!svg.contains(ga)) return; const sa=ga.closest('g.system'), sb=gb.closest('g.system');
+ [].forEach(([a,b])=>{ const ga=SYL[a], gb=SYL[b]; if(!ga||!gb||!svg.contains(ga)) return; const sa=ga.closest('g.system'), sb=gb.closest('g.system');
    const A=ga.querySelector('text').getBBox(), B2=gb.querySelector('text').getBBox(); const y=Math.min(A.y,B2.y)-20, up=380;
    const arc=(s,x1,x2,y0,end,col)=>{ s.appendChild(mk('path',{d:`M${x1},${y0} C${x1},${y0-up} ${x2},${y0-up} ${x2},${y0}`,fill:'none',stroke:col||'url(#trg)','stroke-width':40,'stroke-linecap':'round',class:'tres'})); if(end) s.appendChild(mk('circle',{cx:x2,cy:y0,r:40,fill:'#1E5FC9',class:'tres'})); };
    if(sa===sb){ arc(sa,A.x+A.width/2,B2.x+B2.width/2,y,true); }
@@ -8775,7 +8775,7 @@ function draw(svg,H0,L0,BAND,R3,SP){ svg.querySelectorAll('g.harm tspan[font-fam
    const OB=new Map(); const tgo=(q,a,b)=>[...q.querySelectorAll('tspan[data-h]')].some(sp=>{const bb=sp.closest('text').getBBox(); return !(b+40<bb.x || a>bb.x+bb.width+40);}); SP.filter(x=>x[4]!=='TXT').forEach(([h1,h2,lane,txt,col])=>{ txt=SCL(txt,h1,h2); segsOf(h1,h2).forEach(([a,b],q)=>{ const xa=(a===h1)?harms[a-H0].getBBox().x-30:+q.dataset.x0+40; const nx=harms[b+1-H0];
        const xb=(b===h2&&nx&&nx.closest('g.system')===q)?nx.getBBox().x-140:+q.dataset.end-20;
        if(!OB.has(q)) OB.set(q,[]); const ob=OB.get(q); let LL=(r0.get(q)>=2)?-1:0; while(ob.some(([l,u,v])=>l===LL && !(xb+40<u || xa>v+40)) || (LL===-1 && tgo(q,xa,xb))) LL++; ob.push([LL,xa,xb]); SPD.push([q,xa,xb,LL,('@'+h1+'@'+txt),col,h1,a===h1]); bandMax.set(q,Math.max(bandMax.has(q)?bandMax.get(q):-1,LL)); }); });
-   { const G={}; SPD.forEach((r,i)=>{ if(typeof r[4]==='string' && r[4][0]==='@'){ (G[r[4]]=G[r[4]]||[]).push(i);} }); Object.values(G).forEach(ix=>{ let best=ix[0]; ix.forEach(i=>{ if(SPD[i][2]-SPD[i][1]>SPD[best][2]-SPD[best][1]) best=i; }); ix.forEach(i=>{ SPD[i][4]= i===best ? SPD[i][4].replace(/^@[0-9]+@/,'') : ''; }); }); } for(let i=SPD.length-1;i>=0;i--){ if(SPD[i][4]==='' && SPD[i][2]-SPD[i][1]<3200) SPD.splice(i,1); } OB.clear(); SPD.forEach(r=>{ if(r[5]!=='TXT'){ if(!OB.has(r[0])) OB.set(r[0],[]); OB.get(r[0]).push([r[3],r[1],r[2]]); } });
+   { const G={}; SPD.forEach((r,i)=>{ if(typeof r[4]==='string' && r[4][0]==='@'){ (G[r[4]]=G[r[4]]||[]).push(i);} }); Object.values(G).forEach(ix=>{ let best=ix[0]; ix.forEach(i=>{ if(SPD[i][2]-SPD[i][1]>SPD[best][2]-SPD[best][1]) best=i; }); ix.forEach(i=>{ SPD[i][4]= i===best ? SPD[i][4].replace(/^@[0-9]+@/,'') : ''; }); }); } for(let i=SPD.length-1;i>=0;i--){ if(SPD[i][4]==='' && (SPD[i][2]-SPD[i][1]<3200 || SPD[i][5]==='#e5eaf0' || SPD[i][5]==='#94a3b8')) SPD.splice(i,1); }   // 여러 단에 걸친 엷은 띠는 이름 있는 조각만(저자 12-21 19:14) OB.clear(); SPD.forEach(r=>{ if(r[5]!=='TXT'){ if(!OB.has(r[0])) OB.set(r[0],[]); OB.get(r[0]).push([r[3],r[1],r[2]]); } });
    const VG={"4": "D7 위 — A♭7(트라이톤 대리)로 바꿔 불기 — 라♭ · 도 · 미♭ · 솔♭(=파♯): D7 위에서 ♯11 · ♭7 · ♭9 · 3 — D 얼터드 소리", "6": "B7 위 — 도(♭9)로 바꿔 불기", "8": "D7 위 — 미 대신 파♯으로 풀어 보기", "10": "B7 위 — 도(♭9)로 바꿔 불기", "12": "G7 위 — 라(9)로, 또는 D♭7(트라이톤 대리)로 바꿔 불기 — 레♭ · 파 · 라♭ · 도♭(=시): G7 위에서 ♯11 · ♭7 · ♭9 · 3 — G 얼터드 소리", "16": "D7sus4 위 — 솔(4)을 풀지 않고 두기", "19": "E7 위 — 도(♭13)를 넣어 보기", "20": "D7 위 — A♭7(트라이톤 대리)로 바꿔 불기 — 라♭ · 도 · 미♭ · 솔♭(=파♯): D7 위에서 ♯11 · ♭7 · ♭9 · 3", "22": "B7 위 — 쉼 자리에 레♯이나 도(♭9) 한 음 — 23마디 Em7의 시로", "24": "F♯7 위 — 솔(♭9)을 넣어 보기", "33": "E7 위 — 도(♭13)를 넣어 보기", "35": "E7 위 — 쉼 자리에 솔♯ · 도(♭13) — 36마디 Am7의 미로", "38": "B7 위 — 쉼 자리에 레♯ · 도(♭9) — 39마디 Em7의 시로", "40": "F♯7 위 — 쉼 자리에 라♯ · 솔(♭9) — 솔은 41마디 G의 1로 남음", "42": "B7 위 — 솔(♭13)을 넣어 보기", "43": "A7 위 — 도♯(3)을 넣어 보기 — 44마디 D7의 도(♭7)로 반음 내림", "44": "D7 위 — A♭7(트라이톤 대리)로 바꿔 불기 — 라♭ · 도 · 미♭ · 솔♭(=파♯): D7 위에서 ♯11 · ♭7 · ♭9 · 3"}; const NE=new Map(); const TX=SP.filter(x=>x[4]==='TXT').sort((p,r)=>p[0]-r[0]);
    const colX=(h)=>{ const g=harms[h-H0]; return g.getBBox().x-30; };
    TX.forEach(([h1,h2,lane,txt,col],i)=>{ const g=harms[h1-H0]; if(!g) return; const q=g.closest('g.system');
@@ -8860,6 +8860,18 @@ if(window!==top){ (function(){ var last=0; function send(){ var h=Math.max(docum
    try{ parent.postMessage({tnsAnaJump:id, from:location.pathname.split('/').pop()}, '*'); }catch(_){}
    setTimeout(function(){ if(!ok){ try{ window.top.location.href=a.href; }catch(_){ window.open(a.href,'_top'); } } }, 500); }, true);
 })();
+
+window.addEventListener('load',()=>{ setTimeout(()=>{ const NS_='http://www.w3.org/2000/svg';
+ document.querySelectorAll('g.syl[data-tie]').forEach(g=>{ const t=g.querySelector('text'); if(!t) return; const tx=t.textContent.trim(); if(!tx||tx==='·'||t.getAttribute('fill')==='none') return;
+   const p=document.querySelector('g.syl[data-ti="'+((+g.dataset.ti)-1)+'"]'); if(!p) return; const pt=p.querySelector('text'); if(!pt) return;
+   const sa=p.closest('g.system'), sb=g.closest('g.system'); const B=t.getBBox(); const y=B.y+B.height*0.55;
+   const pv=pt.textContent.trim(); let x1;
+   if(sa===sb && pv && pv!=='·' && pt.getAttribute('fill')!=='none'){ const A=pt.getBBox(); x1=A.x+A.width+40; }
+   else x1=B.x-330;                                   // 앞 숫자가 다른 줄이거나 숨김이면 짧은 화살표만
+   const x2=B.x-40; if(x2-x1<60) x1=x2-60;
+   const ln=document.createElementNS(NS_,'path'); ln.setAttribute('d',`M${x1},${y} L${x2-70},${y}`); ln.setAttribute('stroke','#8a8a8a'); ln.setAttribute('stroke-width','22'); ln.setAttribute('fill','none'); ln.setAttribute('class','tarr');
+   const hd=document.createElementNS(NS_,'path'); hd.setAttribute('d',`M${x2-110},${y-55} L${x2},${y} L${x2-110},${y+55} Z`); hd.setAttribute('fill','#8a8a8a'); hd.setAttribute('class','tarr');
+   sb.appendChild(ln); sb.appendChild(hd); }); },350); });
 </script>
 <style>/* 사파리 글자 고르기 막기(저자 12-20 00:02 「파랗게 변하는 것 없애 주세요」): 악보 · 글 길게 누르거나 끌 때 파란 선택 안 생기게 — 글 고르기 · 복사는 못 함 */body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}</style>
 <script>/* 고침 노트 도우미(PRG 12-19) — 부모(저자 고침 노트)에게 높이 · 누른 마디 · 내보내기 자료 */(function(){if(window===top)return;var F=location.pathname.split('/').pop();
